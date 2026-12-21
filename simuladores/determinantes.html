@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Matrizes e Determinantes (Teorema de Binet) — Eng. Elétrica</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.12);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header { margin-bottom: 20px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 750;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: var(--sans);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .formula-preview {
+      margin-top: 12px;
+      padding: 11px 14px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      color: #bae6fd;
+    }
+
+    .matrices-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .mat-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .mat-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .mat-panel-head strong {
+      font-size: 0.96rem;
+      color: var(--primary);
+    }
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table.mat-grid {
+      border-collapse: separate;
+      border-spacing: 6px;
+      margin: 0 auto;
+    }
+    .cell-input {
+      width: 66px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 5px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #06131f;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+    .result-banner.success {
+      background: var(--success-bg);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .result-banner.warning {
+      background: var(--warning-bg);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .result-banner.danger {
+      background: var(--danger-bg);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    .result-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .result-banner.success .result-label { color: var(--success); }
+    .result-banner.warning .result-label { color: var(--warning); }
+    .result-banner.danger .result-label { color: var(--danger); }
+    .result-value {
+      font-family: var(--mono);
+      font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+      font-weight: 800;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .step {
+      border-left: 3px solid var(--accent);
+      padding: 4px 0 4px 14px;
+      margin-bottom: 18px;
+    }
+    .step h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+    .step p {
+      margin: 0 0 8px 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .eq-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      overflow-x: auto;
+      line-height: 1.8;
+    }
+    .tip-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 8px;
+      font-size: 0.87rem;
+      color: #a7f3d0;
+    }
+
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .op-log {
+      margin: 10px 0 4px 0;
+      font-size: 0.85rem;
+      color: var(--warning);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .mat-display {
+      display: inline-table;
+      border-collapse: collapse;
+      border-left: 2px solid var(--muted);
+      border-right: 2px solid var(--muted);
+      border-radius: 6px;
+      margin: 6px 0;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    .mat-display td {
+      padding: 4px 10px;
+      text-align: right;
+    }
+    .mat-display td.diag {
+      color: var(--success);
+      font-weight: 800;
+      background: rgba(52, 211, 153, 0.1);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <span class="badge">Álgebra Linear &amp; Controle • Ex. Questão 22</span>
+      <h1>Simulador de Matrizes e Determinantes (Teorema de Binet)</h1>
+      <p class="subtitle">
+        Calcula determinantes exatos com frações (<code>BigInt</code>) para expressões matriciais <code>C = k · Aᵖ · Bᵠ</code> ou <code>C = k · Aᵖ</code>, usando triangularização superior passo a passo, atalhos de Laplace e propriedades de Binet.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="card-title"><span>Exemplos prontos (Presets)</span></div>
+      <div class="presets" id="presets"></div>
+      <p class="hint" id="presetNote"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>1. Expressão Matricial e Ordem</span></div>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="orderSelect">Ordem da matriz (n × n)</label>
+          <select id="orderSelect">
+            <option value="2">2 × 2</option>
+            <option value="3">3 × 3</option>
+            <option value="4" selected>4 × 4</option>
+            <option value="5">5 × 5</option>
+            <option value="6">6 × 6</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modeSelect">Formato de C</label>
+          <select id="modeSelect">
+            <option value="AB" selected>C = k · Aᵖ · Bᵠ</option>
+            <option value="A">C = k · Aᵖ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scalarK">Escalar k</label>
+          <input type="text" id="scalarK" value="1" />
+        </div>
+        <div class="field">
+          <label for="expP">Expoente p (de A)</label>
+          <input type="number" id="expP" value="7" step="1" min="-20" max="50" />
+        </div>
+        <div class="field" id="expQWrap">
+          <label for="expQ">Expoente q (de B)</label>
+          <input type="number" id="expQ" value="2" step="1" min="-20" max="50" />
+        </div>
+      </div>
+      <div class="formula-preview" id="formulaPreview"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>2. Entrada das Matrizes</span>
+        <span style="font-size:0.8rem;color:var(--muted);font-weight:500;">Aceita inteiros, decimais e frações (ex.: 1/2)</span>
+      </div>
+      <div class="matrices-layout" id="matricesContainer"></div>
+      <div class="actions">
+        <button class="btn btn-primary" id="solveBtn">Calcular Determinante e Passo a Passo</button>
+      </div>
+    </section>
+
+    <section id="outputArea"></section>
+  </div>
+
+  <script>
+    // =========================================================
+    // Frações Exatas com BigInt
+    // =========================================================
+    function gcdBig(a, b) {
+      a = a < 0n ? -a : a;
+      b = b < 0n ? -b : b;
+      while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a === 0n ? 1n : a;
+    }
+
+    class Frac {
+      constructor(num, den = 1n) {
+        num = BigInt(num);
+        den = BigInt(den);
+        if (den === 0n) throw new Error("Divisão por zero.");
+        if (den < 0n) { num = -num; den = -den; }
+        const g = gcdBig(num, den);
+        this.n = num / g;
+        this.d = den / g;
+      }
+      static zero() { return new Frac(0n, 1n); }
+      static one() { return new Frac(1n, 1n); }
+      static parse(raw) {
+        const s = String(raw ?? "").trim().replace(",", ".");
+        if (s === "" || s === "+" || s === "-") return Frac.zero();
+        if (s.includes("/")) {
+          const parts = s.split("/");
+          if (parts.length !== 2) throw new Error(`Valor inválido: "${raw}"`);
+          return Frac.parse(parts[0]).div(Frac.parse(parts[1]));
+        }
+        if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+          if (!s.includes(".")) return new Frac(BigInt(s), 1n);
+          const sign = s.startsWith("-") ? -1n : 1n;
+          const clean = s.replace(/^[+-]/, "");
+          const [intPart, decPart] = clean.split(".");
+          const den = 10n ** BigInt(decPart.length);
+          return new Frac((BigInt(intPart) * den + BigInt(decPart)) * sign, den);
+        }
+        throw new Error(`Número inválido: "${raw}"`);
+      }
+      isZero() { return this.n === 0n; }
+      isOne() { return this.n === 1n && this.d === 1n; }
+      isNeg() { return this.n < 0n; }
+      abs() { return new Frac(this.n < 0n ? -this.n : this.n, this.d); }
+      neg() { return new Frac(-this.n, this.d); }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) {
+        if (o.isZero()) throw new Error("Divisão por zero.");
+        return new Frac(this.n * o.d, this.d * o.n);
+      }
+      pow(expInt) {
+        const e = parseInt(expInt, 10);
+        if (e === 0) return Frac.one();
+        if (e < 0) {
+          if (this.isZero()) throw new Error("Não é possível elevar 0 a expoente negativo (matriz singular não possui inversa).");
+          return new Frac(this.d, this.n).pow(-e);
+        }
+        let base = new Frac(this.n, this.d);
+        let res = Frac.one();
+        let k = e;
+        while (k > 0) {
+          if (k & 1) res = res.mul(base);
+          base = base.mul(base);
+          k >>= 1;
+        }
+        return res;
+      }
+      toString() {
+        return this.d === 1n ? this.n.toString() : `${this.n.toString()}/${this.d.toString()}`;
+      }
+      toDecimal(digits = 4) {
+        const val = Number(this.n) / Number(this.d);
+        return Number.isFinite(val) ? val.toFixed(digits).replace(/\.?0+$/, "") : "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderMatrixHtml(M, highlightDiag = false) {
+      let html = `<table class="mat-display"><tbody>`;
+      for (let i = 0; i < M.length; i++) {
+        html += `<tr>`;
+        for (let j = 0; j < M[i].length; j++) {
+          const cls = highlightDiag && i === j ? ' class="diag"' : "";
+          html += `<td${cls}>${escapeHtml(M[i][j].toString())}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    // Detecta linhas/colunas com apenas 1 elemento não nulo (dica didática de Laplace)
+    function detectLaplaceHints(M) {
+      const n = M.length;
+      const hints = [];
+      for (let i = 0; i < n; i++) {
+        const nz = [];
+        for (let j = 0; j < n; j++) if (!M[i][j].isZero()) nz.push({ j, v: M[i][j] });
+        if (nz.length === 0) hints.push(`A linha ${i + 1} é totalmente nula → determinante imediato igual a 0.`);
+        else if (nz.length === 1) hints.push(`A linha ${i + 1} tem apenas um elemento não nulo (${nz[0].v.toString()} na coluna ${nz[0].j + 1}), ideal para expandir por Laplace.`);
+      }
+      for (let j = 0; j < n; j++) {
+        const nz = [];
+        for (let i = 0; i < n; i++) if (!M[i][j].isZero()) nz.push({ i, v: M[i][j] });
+        if (nz.length === 0) hints.push(`A coluna ${j + 1} é totalmente nula → determinante imediato igual a 0.`);
+        else if (nz.length === 1) hints.push(`A coluna ${j + 1} tem apenas um elemento não nulo (${nz[0].v.toString()} na linha ${nz[0].i + 1}), ideal para expandir por Laplace.`);
+      }
+      return hints.slice(0, 3);
+    }
+
+    // Triangularização superior exata para determinante
+    function determinantSteps(Morig, label) {
+      const n = Morig.length;
+      const M = Morig.map(r => r.map(v => new Frac(v.n, v.d)));
+      const steps = [];
+      let swaps = 0;
+      let zeroDet = false;
+
+      for (let c = 0; c < n; c++) {
+        let piv = c;
+        while (piv < n && M[piv][c].isZero()) piv++;
+        if (piv === n) {
+          zeroDet = true;
+          steps.push({
+            op: `Coluna ${c + 1} sem pivô não nulo a partir da linha ${c + 1} → matriz singular (det = 0)`,
+            matrix: M.map(r => r.map(v => new Frac(v.n, v.d)))
+          });
+          break;
+        }
+        if (piv !== c) {
+          [M[c], M[piv]] = [M[piv], M[c]];
+          swaps++;
+          steps.push({
+            op: `L${c + 1} ↔ L${piv + 1}  (troca de linhas multiplica o det por -1; trocas = ${swaps})`,
+            matrix: M.map(r => r.map(v => new Frac(v.n, v.d)))
+          });
+        }
+        for (let i = c + 1; i < n; i++) {
+          if (!M[i][c].isZero()) {
+            const factor = M[i][c].div(M[c][c]);
+            for (let j = c; j < n; j++) {
+              M[i][j] = M[i][j].sub(factor.mul(M[c][j]));
+            }
+            const signOp = factor.isNeg() ? `+ (${factor.abs().toString()})` : `- (${factor.toString()})`;
+            steps.push({
+              op: `L${i + 1} ← L${i + 1} ${signOp} · L${c + 1}  (não altera o determinante)`,
+              matrix: M.map(r => r.map(v => new Frac(v.n, v.d)))
+            });
+          }
+        }
+      }
+
+      const diag = Array.from({ length: n }, (_, i) => M[i][i]);
+      let det = swaps % 2 === 0 ? Frac.one() : new Frac(-1n, 1n);
+      if (zeroDet) {
+        det = Frac.zero();
+      } else {
+        for (const d of diag) det = det.mul(d);
+      }
+
+      return {
+        label,
+        det,
+        swaps,
+        diag,
+        upper: M,
+        steps,
+        hints: detectLaplaceHints(Morig)
+      };
+    }
+
+    // =========================================================
+    // Presets
+    // =========================================================
+    const PRESETS = [
+      {
+        id: "q22",
+        label: "Questão 22 (Transpetro)",
+        note: "Matrizes 4×4 exatas da Questão 22 (C = A⁷ · B²). Resposta esperada: det(A) = 1, det(B) = 2 → det(C) = 1⁷ · 2² = 4 (Alternativa D).",
+        n: 4, mode: "AB", k: "1", p: 7, q: 2,
+        A: [
+          [1, 0, 1, 0],
+          [0, 1, 0, 0],
+          [3, 0, 4, 0],
+          [4, 5, 3, 1]
+        ],
+        B: [
+          [8, 0, 2, 0],
+          [0, 1, 0, 0],
+          [3, 0, 1, 0],
+          [14, 5, 2, 1]
+        ]
+      },
+      {
+        id: "escalar",
+        label: "Regra do Escalar (C = 2·A³)",
+        note: "Mostra a propriedade det(k·Aᵖ) = kⁿ · (det A)ᵖ em uma matriz 3×3 (lembre-se de elevar k à ordem n = 3!).",
+        n: 3, mode: "A", k: "2", p: 3, q: 1,
+        A: [
+          [2, 1, 0],
+          [0, 3, 1],
+          [1, 0, 2]
+        ],
+        B: [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ]
+      },
+      {
+        id: "inversa",
+        label: "Com Inversa (C = A² · B⁻¹)",
+        note: "Demonstra expoente negativo (matriz inversa): det(A² · B⁻¹) = (det A)² / det(B) em fração exata.",
+        n: 3, mode: "AB", k: "1", p: 2, q: -1,
+        A: [
+          [2, 0, 1],
+          [1, 3, 0],
+          [0, 1, 2]
+        ],
+        B: [
+          [3, 1, 0],
+          [0, 2, 1],
+          [1, 0, 2]
+        ]
+      },
+      {
+        id: "singular",
+        label: "Matriz Singular (det = 0)",
+        note: "A linha 3 é soma das linhas 1 e 2. Demonstra detecção de dependência linear (det = 0).",
+        n: 3, mode: "A", k: "1", p: 5, q: 1,
+        A: [
+          [1, 2, 3],
+          [4, 5, 6],
+          [5, 7, 9]
+        ],
+        B: [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1]
+        ]
+      }
+    ];
+
+    let state = {
+      n: 4,
+      mode: "AB",
+      k: "1",
+      p: 7,
+      q: 2,
+      A: [],
+      B: [],
+      activePreset: "q22"
+    };
+
+    const orderSelect = document.getElementById("orderSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const scalarKEl = document.getElementById("scalarK");
+    const expPEl = document.getElementById("expP");
+    const expQEl = document.getElementById("expQ");
+    const expQWrap = document.getElementById("expQWrap");
+    const formulaPreview = document.getElementById("formulaPreview");
+    const matricesContainer = document.getElementById("matricesContainer");
+    const outputArea = document.getElementById("outputArea");
+    const presetNoteEl = document.getElementById("presetNote");
+
+    function renderPresets() {
+      const wrap = document.getElementById("presets");
+      wrap.innerHTML = "";
+      for (const pr of PRESETS) {
+        const btn = document.createElement("button");
+        btn.className = "preset-btn" + (state.activePreset === pr.id ? " active" : "");
+        btn.textContent = pr.label;
+        btn.onclick = () => loadPreset(pr);
+        wrap.appendChild(btn);
+      }
+    }
+
+    function syncFromInputs() {
+      state.n = parseInt(orderSelect.value, 10);
+      state.mode = modeSelect.value;
+      state.k = scalarKEl.value.trim() || "1";
+      state.p = parseInt(expPEl.value, 10) || 0;
+      state.q = parseInt(expQEl.value, 10) || 0;
+
+      const readMat = (prefix) => {
+        const M = [];
+        for (let i = 0; i < state.n; i++) {
+          const row = [];
+          for (let j = 0; j < state.n; j++) {
+            const el = document.getElementById(`${prefix}_${i}_${j}`);
+            row.push(el ? el.value : (i === j ? "1" : "0"));
+          }
+          M.push(row);
+        }
+        return M;
+      };
+      if (document.getElementById("A_0_0")) state.A = readMat("A");
+      if (document.getElementById("B_0_0")) state.B = readMat("B");
+    }
+
+    function updateFormulaPreview() {
+      const n = parseInt(orderSelect.value, 10);
+      const mode = modeSelect.value;
+      const k = scalarKEl.value.trim() || "1";
+      const p = parseInt(expPEl.value, 10) || 0;
+      const q = parseInt(expQEl.value, 10) || 0;
+      expQWrap.style.display = mode === "AB" ? "block" : "none";
+
+      const kPrefix = k === "1" ? "" : `${k} · `;
+      if (mode === "AB") {
+        formulaPreview.innerHTML =
+          `<strong>Expressão:</strong> C = ${escapeHtml(kPrefix)}A<sup>${p}</sup> · B<sup>${q}</sup> &nbsp;⟹&nbsp; ` +
+          `det(C) = (${escapeHtml(k)})<sup>${n}</sup> · [det(A)]<sup>${p}</sup> · [det(B)]<sup>${q}</sup>`;
+      } else {
+        formulaPreview.innerHTML =
+          `<strong>Expressão:</strong> C = ${escapeHtml(kPrefix)}A<sup>${p}</sup> &nbsp;⟹&nbsp; ` +
+          `det(C) = (${escapeHtml(k)})<sup>${n}</sup> · [det(A)]<sup>${p}</sup>`;
+      }
+    }
+
+    function renderMatrixPanel(prefix, title, data) {
+      let grid = `<table class="mat-grid"><tbody>`;
+      for (let i = 0; i < state.n; i++) {
+        grid += `<tr>`;
+        for (let j = 0; j < state.n; j++) {
+          const val = data[i]?.[j] ?? (i === j ? "1" : "0");
+          grid += `<td><input class="cell-input" id="${prefix}_${i}_${j}" value="${escapeHtml(val)}" /></td>`;
+        }
+        grid += `</tr>`;
+      }
+      grid += `</tbody></table>`;
+
+      return `
+        <div class="mat-panel">
+          <div class="mat-panel-head">
+            <strong>${title} (${state.n} × ${state.n})</strong>
+            <div class="mini-actions">
+              <button class="mini-btn" type="button" onclick="fillIdentity('${prefix}')">Identidade</button>
+              <button class="mini-btn" type="button" onclick="fillZero('${prefix}')">Zerar</button>
+              <button class="mini-btn" type="button" onclick="transposeMat('${prefix}')">Transpor</button>
+            </div>
+          </div>
+          <div class="table-wrap">${grid}</div>
+        </div>
+      `;
+    }
+
+    function renderMatrices() {
+      updateFormulaPreview();
+      let html = renderMatrixPanel("A", "Matriz A", state.A);
+      if (state.mode === "AB") {
+        html += renderMatrixPanel("B", "Matriz B", state.B);
+      }
+      matricesContainer.innerHTML = html;
+    }
+
+    window.fillIdentity = function(prefix) {
+      for (let i = 0; i < state.n; i++) {
+        for (let j = 0; j < state.n; j++) {
+          const el = document.getElementById(`${prefix}_${i}_${j}`);
+          if (el) el.value = i === j ? "1" : "0";
+        }
+      }
+    };
+    window.fillZero = function(prefix) {
+      for (let i = 0; i < state.n; i++) {
+        for (let j = 0; j < state.n; j++) {
+          const el = document.getElementById(`${prefix}_${i}_${j}`);
+          if (el) el.value = "0";
+        }
+      }
+    };
+    window.transposeMat = function(prefix) {
+      syncFromInputs();
+      const src = prefix === "A" ? state.A : state.B;
+      const trans = Array.from({ length: state.n }, (_, i) =>
+        Array.from({ length: state.n }, (_, j) => src[j][i])
+      );
+      if (prefix === "A") state.A = trans;
+      else state.B = trans;
+      renderMatrices();
+    };
+
+    function loadPreset(pr) {
+      state.activePreset = pr.id;
+      state.n = pr.n;
+      state.mode = pr.mode;
+      state.k = pr.k;
+      state.p = pr.p;
+      state.q = pr.q;
+      state.A = pr.A.map(r => r.map(String));
+      state.B = pr.B.map(r => r.map(String));
+
+      orderSelect.value = String(pr.n);
+      modeSelect.value = pr.mode;
+      scalarKEl.value = pr.k;
+      expPEl.value = String(pr.p);
+      expQEl.value = String(pr.q);
+      presetNoteEl.textContent = pr.note;
+
+      renderPresets();
+      renderMatrices();
+      solve();
+    }
+
+    function buildDetSection(res, stepNum) {
+      const signTerm = res.swaps % 2 === 0 ? "+1" : "-1";
+      const diagProd = res.diag.map(d => `(${d.toString()})`).join(" · ");
+      const hintsHtml = res.hints.length
+        ? `<div class="tip-box"><strong>Atalho de prova (Teorema de Laplace):</strong><br>${res.hints.map(escapeHtml).join("<br>")}</div>`
+        : "";
+
+      const opsHtml = res.steps.length
+        ? res.steps.map((st, idx) => `
+            <div class="op-log">Operação ${idx + 1}: ${escapeHtml(st.op)}</div>
+            <div class="table-wrap">${renderMatrixHtml(st.matrix, false)}</div>
+          `).join("")
+        : `<p class="hint">A matriz ${res.label} já era triangular superior.</p>`;
+
+      return `
+        <div class="step">
+          <h3>Passo ${stepNum} — Cálculo de det(${res.label}) por Triangularização Superior</h3>
+          <p>Eliminando os elementos abaixo da diagonal principal, o determinante é o produto da diagonal corrigido pelo sinal das trocas de linhas <code>(-1)^${res.swaps} = ${signTerm}</code>:</p>
+          <div class="table-wrap">${renderMatrixHtml(res.upper, true)}</div>
+          <div class="eq-box" style="margin-top:8px;">
+            det(${res.label}) = (${signTerm}) · ${escapeHtml(diagProd)} = <strong>${escapeHtml(res.det.toString())}</strong>
+          </div>
+          ${hintsHtml}
+          <details>
+            <summary>Ver operações elementares da Matriz ${res.label} (${res.steps.length} passos)</summary>
+            ${opsHtml}
+          </details>
+        </div>
+      `;
+    }
+
+    function solve() {
+      syncFromInputs();
+      let kFrac, A, B;
+      try {
+        kFrac = Frac.parse(state.k);
+        A = state.A.map(r => r.map(v => Frac.parse(v)));
+        if (state.mode === "AB") {
+          B = state.B.map(r => r.map(v => Frac.parse(v)));
+        }
+      } catch (err) {
+        outputArea.innerHTML = `
+          <div class="result-banner danger">
+            <div class="result-label">Erro de entrada</div>
+            <div class="result-value">${escapeHtml(err.message)}</div>
+          </div>`;
+        return;
+      }
+
+      const resA = determinantSteps(A, "A");
+      const resB = state.mode === "AB" ? determinantSteps(B, "B") : null;
+
+      let kPow, aPow, bPow, detC, errBinet = null;
+      try {
+        kPow = kFrac.pow(state.n);
+        aPow = resA.det.pow(state.p);
+        if (state.mode === "AB") {
+          bPow = resB.det.pow(state.q);
+          detC = kPow.mul(aPow).mul(bPow);
+        } else {
+          detC = kPow.mul(aPow);
+        }
+      } catch (err) {
+        errBinet = err.message;
+      }
+
+      let bannerHtml = "";
+      if (errBinet) {
+        bannerHtml = `
+          <div class="result-banner danger">
+            <div class="result-label">Operação Indefinida (Matriz Singular)</div>
+            <div class="result-value">${escapeHtml(errBinet)}</div>
+          </div>`;
+      } else {
+        const decExtra = detC.d === 1n ? "" : `  (≈ ${detC.toDecimal(4)})`;
+        const tone = detC.isZero() ? "warning" : "success";
+        bannerHtml = `
+          <div class="result-banner ${tone}">
+            <div class="result-label">${detC.isZero() ? "Matriz Resultante Singular" : "Resposta Final Exata"}</div>
+            <div class="result-value">det(C) = ${escapeHtml(detC.toString())}${escapeHtml(decExtra)}</div>
+          </div>`;
+      }
+
+      const kpiHtml = `
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">det(A)</div>
+            <div class="kpi-val">${escapeHtml(resA.det.toString())}</div>
+          </div>
+          ${resB ? `
+          <div class="kpi">
+            <div class="kpi-label">det(B)</div>
+            <div class="kpi-val">${escapeHtml(resB.det.toString())}</div>
+          </div>` : ""}
+          <div class="kpi">
+            <div class="kpi-label">Fator escalar kⁿ (${escapeHtml(kFrac.toString())}^${state.n})</div>
+            <div class="kpi-val">${escapeHtml(kFrac.pow(state.n).toString())}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">det(C) final</div>
+            <div class="kpi-val">${errBinet ? "Indefinido" : escapeHtml(detC.toString())}</div>
+          </div>
+        </div>
+      `;
+
+      let binetStep = "";
+      if (!errBinet) {
+        if (state.mode === "AB") {
+          binetStep = `
+            <div class="step">
+              <h3>Passo 3 — Aplicação do Teorema de Binet e Propriedade do Escalar</h3>
+              <p>Pelo Teorema de Binet, <code>det(X · Y) = det(X) · det(Y)</code>, <code>det(Xᵐ) = [det(X)]ᵐ</code> e <code>det(k · X) = kⁿ · det(X)</code> para matrizes de ordem <code>n = ${state.n}</code>:</p>
+              <div class="eq-box">
+                <div>det(C) = (${escapeHtml(kFrac.toString())})<sup>${state.n}</sup> · [det(A)]<sup>${state.p}</sup> · [det(B)]<sup>${state.q}</sup></div>
+                <div>det(C) = (${escapeHtml(kPow.toString())}) · (${escapeHtml(resA.det.toString())})<sup>${state.p}</sup> · (${escapeHtml(resB.det.toString())})<sup>${state.q}</sup></div>
+                <div>det(C) = (${escapeHtml(kPow.toString())}) · (${escapeHtml(aPow.toString())}) · (${escapeHtml(bPow.toString())}) = <strong>${escapeHtml(detC.toString())}</strong></div>
+              </div>
+            </div>`;
+        } else {
+          binetStep = `
+            <div class="step">
+              <h3>Passo 2 — Aplicação do Teorema de Binet e Propriedade do Escalar</h3>
+              <p>Para uma matriz de ordem <code>n = ${state.n}</code>, vale <code>det(k · Aᵖ) = kⁿ · [det(A)]ᵖ</code>:</p>
+              <div class="eq-box">
+                <div>det(C) = (${escapeHtml(kFrac.toString())})<sup>${state.n}</sup> · [det(A)]<sup>${state.p}</sup></div>
+                <div>det(C) = (${escapeHtml(kPow.toString())}) · (${escapeHtml(resA.det.toString())})<sup>${state.p}</sup></div>
+                <div>det(C) = (${escapeHtml(kPow.toString())}) · (${escapeHtml(aPow.toString())}) = <strong>${escapeHtml(detC.toString())}</strong></div>
+              </div>
+            </div>`;
+        }
+      }
+
+      outputArea.innerHTML = `
+        ${bannerHtml}
+        ${kpiHtml}
+        <div class="card">
+          <div class="card-title"><span>Resolução Passo a Passo</span></div>
+          ${buildDetSection(resA, 1)}
+          ${resB ? buildDetSection(resB, 2) : ""}
+          ${binetStep}
+        </div>
+      `;
+    }
+
+    orderSelect.addEventListener("change", () => {
+      syncFromInputs();
+      state.activePreset = null;
+      presetNoteEl.textContent = "Modo personalizado ativo.";
+      renderPresets();
+      renderMatrices();
+    });
+    modeSelect.addEventListener("change", () => {
+      syncFromInputs();
+      state.activePreset = null;
+      presetNoteEl.textContent = "Modo personalizado ativo.";
+      renderPresets();
+      renderMatrices();
+    });
+    scalarKEl.addEventListener("input", updateFormulaPreview);
+    expPEl.addEventListener("input", updateFormulaPreview);
+    expQEl.addEventListener("input", updateFormulaPreview);
+    document.getElementById("solveBtn").addEventListener("click", solve);
+
+    loadPreset(PRESETS[0]);
+  </script>
+</body>
+</html>

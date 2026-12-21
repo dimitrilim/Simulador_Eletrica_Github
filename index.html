@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub Modular de Simuladores — Engenharia Elétrica</title>
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS DE TEMA (ESCURO PADRÃO + CLARO OPCIONAL)
+       ========================================================================== */
+    :root {
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sidebar-w: 300px;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.18s ease;
+    }
+
+    /* Tema Escuro (Padrão Técnico) */
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-sidebar: #0f172a;
+      --bg-card: #131c31;
+      --bg-elevated: #1e293b;
+      --bg-hover: #25334a;
+      --bg-input: #0f172a;
+      --border: #24324a;
+      --border-strong: #334155;
+
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-light: #64748b;
+
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.35);
+
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(16, 185, 129, 0.38);
+      --ok-text: #34d399;
+
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.38);
+      --warn-text: #fbbf24;
+
+      --shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    /* Tema Claro */
+    [data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --bg-input: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+
+      --ok-bg: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ok-text: #047857;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #b45309;
+
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. ESTRUTURA PRINCIPAL (APP SHELL)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Barra superior mobile */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.65rem;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    /* Overlay mobile */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 40;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       3. BARRA LATERAL (SIDEBAR)
+       ========================================================================== */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      z-index: 50;
+    }
+
+    .sidebar-header {
+      padding: 1.15rem 1.1rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .brand-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .close-sidebar-btn {
+      display: none;
+    }
+
+    .catalog-status {
+      margin-top: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .catalog-status.external {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .catalog-status.fallback {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .sidebar-search {
+      padding: 0.8rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-family: inherit;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .sidebar-search input::placeholder {
+      color: var(--text-light);
+    }
+
+    .sidebar-search input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.7rem 0.75rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nav-group-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      padding: 0.85rem 0.55rem 0.3rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.6rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .nav-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .nav-item-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 0.1rem 0.42rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .mini-badge.plan {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .sidebar-footer {
+      padding: 0.85rem 0.9rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: var(--bg-sidebar);
+    }
+
+    /* ==========================================================================
+       4. BOTÕES E COMPONENTES COMUNS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #0b1120;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-ativo {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge-planejado {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .badge-cat {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       5. ÁREA PRINCIPAL (PAINEL + VISUALIZADOR IFRAME)
+       ========================================================================== */
+    .main-viewport {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Painel Inicial (Dashboard) */
+    .dashboard-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.75rem 2rem 3rem;
+    }
+
+    .dashboard-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-header h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.5vw, 1.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-header p {
+      margin: 0.35rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 760px;
+    }
+
+    /* Cartões de resumo */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-top: 0.25rem;
+      color: var(--text-main);
+    }
+
+    /* Chips de filtro */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      padding: 0.42rem 0.88rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition);
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .chip.active {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    /* Grade de cards dos simuladores */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .sim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .sim-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .sim-card-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .sim-card h3 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sim-card p {
+      margin: 0.4rem 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.7rem;
+    }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.14rem 0.48rem;
+      border-radius: 6px;
+    }
+
+    .sim-card-footer {
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .file-path {
+      font-family: var(--font-mono);
+      color: var(--text-light);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       6. VISUALIZADOR DE SIMULADOR (IFRAME + BARRA CONTEXTUAL + FALLBACK)
+       ========================================================================== */
+    .simulator-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .sim-topbar {
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .sim-topbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .sim-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .sim-title-wrap h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .sim-path-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .sim-topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .iframe-stage {
+      flex: 1;
+      position: relative;
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    .sim-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    /* Painel de aviso (planejado ou 404) */
+    .state-panel-wrap {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 2rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-page);
+    }
+
+    .state-panel {
+      max-width: 620px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow);
+    }
+
+    .state-panel h3 {
+      margin: 0.6rem 0 0.4rem;
+      font-size: 1.2rem;
+    }
+
+    .state-panel p {
+      margin: 0 0 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .code-path-box {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 1.15rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .state-panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    /* ==========================================================================
+       7. MODAL "GERENCIAR CATALOGO.JSON"
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.55rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .json-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 320px;
+    }
+
+    .json-preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .json-preview {
+      flex: 1;
+      margin: 0;
+      padding: 0.9rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-main);
+      overflow: auto;
+      max-height: 400px;
+      white-space: pre;
+    }
+
+    /* Toast de feedback */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 120;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVIDADE (CELULAR & TABLET)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(85vw, 310px);
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .close-sidebar-btn {
+        display: inline-flex;
+      }
+
+      .main-viewport {
+        height: calc(100vh - 55px);
+      }
+
+      .dashboard-view {
+        padding: 1.15rem 1rem 2.5rem;
+      }
+
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Input oculto para testar arquivos .html locais diretamente no iframe -->
+  <input type="file" id="localFileInput" accept=".html,.htm" class="hidden" />
+
+  <div class="app-shell">
+    <!-- BARRA SUPERIOR MOBILE -->
+    <header class="mobile-topbar">
+      <div class="mobile-brand">
+        <span class="brand-logo">⚡</span>
+        <span>Hub Eng. Elétrica</span>
+      </div>
+      <div style="display:flex; gap:0.45rem;">
+        <button type="button" class="icon-btn" id="btnThemeMobile" title="Alternar tema" aria-label="Alternar tema">🌓</button>
+        <button type="button" class="icon-btn" id="btnOpenSidebar" aria-label="Abrir menu">☰</button>
+      </div>
+    </header>
+
+    <!-- OVERLAY MOBILE -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- BARRA LATERAL -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu de Simuladores">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-title">
+            <span class="brand-logo">⚡</span>
+            <span>Hub Eng. Elétrica</span>
+          </div>
+          <div class="brand-actions">
+            <button type="button" class="icon-btn" id="btnThemeDesktop" title="Alternar tema claro/escuro" aria-label="Alternar tema">🌓</button>
+            <button type="button" class="icon-btn close-sidebar-btn" id="btnCloseSidebar" aria-label="Fechar menu">✕</button>
+          </div>
+        </div>
+        <div id="catalogStatusBadge" class="catalog-status fallback">
+          <span class="status-dot"></span>
+          <span id="catalogStatusText">Carregando catálogo...</span>
+        </div>
+      </div>
+
+      <div class="sidebar-search">
+        <input type="search" id="sidebarSearch" placeholder="🔍 Buscar por título, tema ou tag..." aria-label="Buscar simulador" />
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btnOpenCatalogModal">
+          ⚙️ Gerenciar catalogo.json
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm btn-block" id="btnTestLocalSidebar">
+          📂 Testar HTML local
+        </button>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-viewport">
+
+      <!-- 1. TELA INICIAL (PAINEL / DASHBOARD) -->
+      <section id="dashboardView" class="dashboard-view">
+        <div class="dashboard-inner">
+          <div class="hero-header">
+            <h1>Hub Modular de Simuladores — Engenharia Elétrica</h1>
+            <p>
+              Centralize seus simuladores independentes da pasta <code>./simuladores/</code> e organize tudo na nuvem editando apenas o arquivo <code>./catalogo.json</code>.
+            </p>
+          </div>
+
+          <div class="stats-grid" id="statsGrid"></div>
+          <div class="filter-chips" id="categoryChips"></div>
+          <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+      </section>
+
+      <!-- 2. ÁREA DO SIMULADOR (IFRAME) -->
+      <section id="simulatorView" class="simulator-view hidden">
+        <div class="sim-topbar">
+          <div class="sim-topbar-left">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnBackHome">← Painel</button>
+            <div class="sim-title-wrap">
+              <h2 id="simTopTitle">Simulador</h2>
+              <span class="badge badge-cat" id="simTopCategory">Categoria</span>
+              <span class="sim-path-pill" id="simTopPath">simuladores/arquivo.html</span>
+            </div>
+          </div>
+          <div class="sim-topbar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnReloadSim" title="Recarregar simulador">↻ Recarregar</button>
+            <a class="btn btn-secondary btn-sm" id="btnOpenNewTab" href="#" target="_blank" rel="noopener noreferrer">↗ Nova aba</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnFullscreen" title="Tela cheia">⛶ Tela cheia</button>
+          </div>
+        </div>
+
+        <div class="iframe-stage" id="iframeStage">
+          <iframe id="simIframe" class="sim-iframe" title="Simulador de Engenharia Elétrica"></iframe>
+
+          <!-- Painel de instruções (quando planejado ou arquivo 404) -->
+          <div id="statePanelWrap" class="state-panel-wrap hidden">
+            <div class="state-panel">
+              <span id="statePanelBadge" class="badge badge-planejado">EM BREVE</span>
+              <h3 id="statePanelTitle">Simulador ainda não publicado</h3>
+              <p id="statePanelDesc"></p>
+              <div class="code-path-box" id="statePanelPath">simuladores/exemplo.html</div>
+              <div class="state-panel-actions">
+                <button type="button" class="btn btn-primary" id="btnTestLocalFromPanel">
+                  📂 Testar arquivo .html do meu computador
+                </button>
+                <button type="button" class="btn btn-secondary" id="btnBackFromPanel">
+                  ← Voltar ao Painel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: GERENCIAR CATALOGO.JSON
+       ======================================================================== -->
+  <div id="catalogModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">⚙️ Gerenciar catalogo.json (Expansão na Nuvem)</h2>
+        <button type="button" class="icon-btn" id="btnCloseModal" aria-label="Fechar modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Formulário de adição -->
+        <div>
+          <form id="addSimForm">
+            <div class="form-group">
+              <label for="fTitulo">Título do Simulador *</label>
+              <input type="text" id="fTitulo" required placeholder="Ex.: Equivalente de Thévenin" />
+            </div>
+
+            <div class="form-group">
+              <label for="fCategoria">Categoria *</label>
+              <input type="text" id="fCategoria" list="categoriasList" required placeholder="Escolha ou digite uma nova categoria" />
+              <datalist id="categoriasList"></datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="fArquivo">Nome do arquivo dentro de simuladores/ *</label>
+              <input type="text" id="fArquivo" required placeholder="Ex.: thevenin.html" />
+            </div>
+
+            <div class="form-group">
+              <label for="fStatus">Status</label>
+              <select id="fStatus">
+                <option value="ativo">ativo (pronto para abrir)</option>
+                <option value="planejado">planejado (em breve)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fDescricao">Descrição curta *</label>
+              <textarea id="fDescricao" required placeholder="Explique brevemente o que o simulador calcula..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="fTags">Tags (separadas por vírgula)</label>
+              <input type="text" id="fTags" placeholder="Ex.: circuitos, thevenin, Q.67" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">➕ Adicionar ao Catálogo (Tempo Real)</button>
+          </form>
+        </div>
+
+        <!-- Prévia do JSON -->
+        <div class="json-preview-wrap">
+          <div class="json-preview-header">
+            <strong style="font-size:0.86rem;">Prévia de <code>catalogo.json</code></strong>
+            <div style="display:flex; gap:0.45rem;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCopyJson">📋 Copiar JSON</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnDownloadJson">⬇ Baixar catalogo.json</button>
+            </div>
+          </div>
+          <pre id="jsonPreview" class="json-preview"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificação -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. CATÁLOGO PADRÃO EMBUTIDO (FALLBACK)
+       Carregado automaticamente caso ./catalogo.json não exista ou falhe em file://
+       ========================================================================== */
+    const CATALOGO_PADRAO = [
+      {
+        id: "sistemas-lineares",
+        titulo: "Sistemas Lineares (Combinação Alvo)",
+        categoria: "Matemática Aplicada",
+        descricao: "Resolve sistemas m×n com frações exatas, multiplicadores λ e Gauss-Jordan.",
+        arquivo: "simuladores/sistemas_lineares.html",
+        status: "ativo",
+        tags: ["matriz", "gauss-jordan", "Q.21"]
+      },
+      {
+        id: "determinantes",
+        titulo: "Matrizes & Determinantes (Binet)",
+        categoria: "Matemática Aplicada",
+        descricao: "Calcula det(k·Aᵖ·Bᑫ) via triangularização de Gauss e Teorema de Binet.",
+        arquivo: "simuladores/determinantes.html",
+        status: "ativo",
+        tags: ["matriz", "binet", "determinante", "Q.22"]
+      },
+      {
+        id: "circuitos-ca",
+        titulo: "Circuitos Elétricos (CA, Thévenin & RC)",
+        categoria: "Circuitos Elétricos",
+        descricao: "Impedâncias complexas em paralelo, equivalente de Thévenin, ponte de Wheatstone e transitórios RC.",
+        arquivo: "simuladores/circuitos_ca.html",
+        status: "planejado",
+        tags: ["impedância", "thévenin", "wheatstone", "RC"]
+      },
+      {
+        id: "espaco-estados",
+        titulo: "Espaço de Estados → Função de Transferência",
+        categoria: "Sistemas de Controle",
+        descricao: "Conversão simbólica das matrizes (A, B, C, D) para Y(s)/U(s) via Transformada de Laplace.",
+        arquivo: "simuladores/espaco_estados.html",
+        status: "planejado",
+        tags: ["laplace", "função de transferência", "Q.39"]
+      },
+      {
+        id: "sistema-pu",
+        titulo: "Sistema Por Unidade (p.u.)",
+        categoria: "SEP",
+        descricao: "Cálculo de Zbase, conversão Δ↔Y e normalização de impedâncias em sistemas elétricos de potência.",
+        arquivo: "simuladores/sistema_pu.html",
+        status: "planejado",
+        tags: ["por unidade", "base", "impedância", "Q.45", "Q.60"]
+      },
+      {
+        id: "componentes-simetricas",
+        titulo: "Componentes Simétricas (V0, V1, V2)",
+        categoria: "SEP",
+        descricao: "Análise de desequilíbrio trifásico e decomposição em sequências zero, positiva e negativa.",
+        arquivo: "simuladores/componentes_simetricas.html",
+        status: "planejado",
+        tags: ["sequência", "desequilíbrio", "Q.61"]
+      }
+    ];
+
+    /* ==========================================================================
+       2. ESTADO GLOBAL DA APLICAÇÃO
+       ========================================================================== */
+    const state = {
+      catalogo: [],
+      fonteExterna: false,
+      busca: "",
+      categoriaFiltro: "Todas",
+      simuladorAtual: null,
+      blobUrlAtual: null
+    };
+
+    /* ==========================================================================
+       3. UTILITÁRIOS (TEMA, TOAST, SLUG, ESCAPE HTML)
+       ========================================================================== */
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function gerarSlug(texto) {
+      return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "simulador";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("hub_ee_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("hub_ee_theme", next);
+    }
+
+    /* ==========================================================================
+       4. CARREGAMENTO DINÂMICO DO ./catalogo.json COM FALLBACK
+       ========================================================================== */
+    async function carregarCatalogo() {
+      try {
+        const resp = await fetch("./catalogo.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const dados = await resp.json();
+        if (!Array.isArray(dados)) throw new Error("JSON inválido");
+        state.catalogo = dados;
+        state.fonteExterna = true;
+      } catch {
+        state.catalogo = CATALOGO_PADRAO.map(item => ({ ...item, tags: [...item.tags] }));
+        state.fonteExterna = false;
+      }
+
+      atualizarStatusCatalogo();
+      renderizarTudo();
+      processarRotaHash();
+    }
+
+    function atualizarStatusCatalogo() {
+      const badge = document.getElementById("catalogStatusBadge");
+      const text = document.getElementById("catalogStatusText");
+      if (state.fonteExterna) {
+        badge.className = "catalog-status external";
+        text.textContent = "Catálogo: catalogo.json";
+      } else {
+        badge.className = "catalog-status fallback";
+        text.textContent = "Catálogo: padrão embutido";
+      }
+    }
+
+    /* ==========================================================================
+       5. FILTROS E RENDERIZAÇÃO (SIDEBAR + PAINEL INICIAL)
+       ========================================================================== */
+    function obterCategorias() {
+      return [...new Set(state.catalogo.map(item => item.categoria))];
+    }
+
+    function filtrarItens(usarCategoria = false) {
+      const q = state.busca.trim().toLowerCase();
+      return state.catalogo.filter(item => {
+        if (usarCategoria && state.categoriaFiltro !== "Todas" && item.categoria !== state.categoriaFiltro) {
+          return false;
+        }
+        if (!q) return true;
+        const emTexto = [
+          item.titulo,
+          item.descricao,
+          item.categoria,
+          item.arquivo,
+          ...(item.tags || [])
+        ].join(" ").toLowerCase();
+        return emTexto.includes(q);
+      });
+    }
+
+    function renderizarSidebar() {
+      const nav = document.getElementById("sidebarNav");
+      const itens = filtrarItens(false);
+      const categorias = [...new Set(itens.map(i => i.categoria))];
+
+      let html = `
+        <button type="button" class="nav-item ${!state.simuladorAtual ? "active" : ""}" data-nav-home="true">
+          <div class="nav-item-top"><span>🏠 Início / Painel</span></div>
+          <div class="nav-item-sub">Visão geral e filtros do Hub</div>
+        </button>
+      `;
+
+      if (itens.length === 0) {
+        html += `<div style="padding:1rem 0.6rem; font-size:0.82rem; color:var(--text-muted);">Nenhum simulador encontrado para "${escapeHTML(state.busca)}".</div>`;
+      } else {
+        for (const cat of categorias) {
+          html += `<div class="nav-group-label">${escapeHTML(cat)}</div>`;
+          for (const item of itens.filter(i => i.categoria === cat)) {
+            const ativo = state.simuladorAtual && state.simuladorAtual.id === item.id;
+            const badgePlan = item.status === "planejado"
+              ? `<span class="mini-badge plan">Em breve</span>`
+              : "";
+            html += `
+              <button type="button" class="nav-item ${ativo ? "active" : ""}" data-sim-id="${escapeHTML(item.id)}">
+                <div class="nav-item-top">
+                  <span>${escapeHTML(item.titulo)}</span>
+                  ${badgePlan}
+                </div>
+                <div class="nav-item-sub">${escapeHTML(item.arquivo)}</div>
+              </button>
+            `;
+          }
+        }
+      }
+
+      nav.innerHTML = html;
+
+      nav.querySelector("[data-nav-home]")?.addEventListener("click", () => {
+        irParaPainel();
+        fecharSidebarMobile();
+      });
+
+      nav.querySelectorAll("[data-sim-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          navegarParaSimulador(btn.dataset.simId);
+          fecharSidebarMobile();
+        });
+      });
+    }
+
+    function renderizarDashboard() {
+      // 1. Cartões de resumo
+      const total = state.catalogo.length;
+      const ativos = state.catalogo.filter(i => i.status === "ativo").length;
+      const planejados = total - ativos;
+      const categorias = obterCategorias();
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Total de Simuladores</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Ativos</div><div class="stat-value" style="color:var(--ok-text);">${ativos}</div></div>
+        <div class="stat-card"><div class="stat-label">Planejados</div><div class="stat-value" style="color:var(--warn-text);">${planejados}</div></div>
+        <div class="stat-card"><div class="stat-label">Categorias</div><div class="stat-value">${categorias.length}</div></div>
+      `;
+
+      // 2. Chips de categoria
+      const chipsWrap = document.getElementById("categoryChips");
+      const listaCats = ["Todas", ...categorias];
+      chipsWrap.innerHTML = listaCats.map(cat => `
+        <button type="button" class="chip ${state.categoriaFiltro === cat ? "active" : ""}" data-cat="${escapeHTML(cat)}">
+          ${escapeHTML(cat)}
+        </button>
+      `).join("");
+
+      chipsWrap.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.categoriaFiltro = btn.dataset.cat;
+          renderizarDashboard();
+        });
+      });
+
+      // 3. Grade de cards
+      const grid = document.getElementById("cardsGrid");
+      const filtrados = filtrarItens(true);
+
+      if (filtrados.length === 0) {
+        grid.innerHTML = `<div class="stat-card" style="grid-column:1/-1; color:var(--text-muted);">Nenhum simulador corresponde aos filtros atuais.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtrados.map(item => {
+        const isAtivo = item.status === "ativo";
+        const tagsHtml = (item.tags || []).map(t => `<span class="tag-pill">#${escapeHTML(t)}</span>`).join("");
+        return `
+          <article class="sim-card" data-open-id="${escapeHTML(item.id)}">
+            <div>
+              <div class="sim-card-badges">
+                <span class="badge badge-cat">${escapeHTML(item.categoria)}</span>
+                <span class="badge ${isAtivo ? "badge-ativo" : "badge-planejado"}">${isAtivo ? "Ativo" : "Em breve"}</span>
+              </div>
+              <h3>${escapeHTML(item.titulo)}</h3>
+              <p>${escapeHTML(item.descricao)}</p>
+              <div class="tags-row">${tagsHtml}</div>
+            </div>
+            <div class="sim-card-footer">
+              <span class="file-path" title="${escapeHTML(item.arquivo)}">${escapeHTML(item.arquivo)}</span>
+              <span style="color:var(--accent); font-weight:700; flex-shrink:0;">${isAtivo ? "Abrir →" : "Detalhes →"}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-open-id]").forEach(card => {
+        card.addEventListener("click", () => navegarParaSimulador(card.dataset.openId));
+      });
+    }
+
+    function renderizarTudo() {
+      renderizarSidebar();
+      renderizarDashboard();
+      atualizarModalPreview();
+    }
+
+    /* ==========================================================================
+       6. ROTEAMENTO POR HASH (#sim=id) E CARREGAMENTO DO IFRAME
+       ========================================================================== */
+    function irParaPainel() {
+      state.simuladorAtual = null;
+      if (window.location.hash) {
+        history.pushState(null, "", window.location.pathname + window.location.search);
+      }
+      document.getElementById("simulatorView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      document.getElementById("simIframe").src = "about:blank";
+      renderizarSidebar();
+    }
+
+    function navegarParaSimulador(id) {
+      const targetHash = `#sim=${encodeURIComponent(id)}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      } else {
+        abrirSimuladorPorId(id);
+      }
+    }
+
+    function processarRotaHash() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/^#sim=(.+)$/);
+      if (match) {
+        abrirSimuladorPorId(decodeURIComponent(match[1]));
+      } else {
+        state.simuladorAtual = null;
+        document.getElementById("simulatorView").classList.add("hidden");
+        document.getElementById("dashboardView").classList.remove("hidden");
+        renderizarSidebar();
+      }
+    }
+
+    async function abrirSimuladorPorId(id) {
+      const item = state.catalogo.find(s => s.id === id);
+      if (!item) {
+        showToast("Simulador não encontrado no catálogo.");
+        irParaPainel();
+        return;
+      }
+
+      state.simuladorAtual = item;
+      document.getElementById("dashboardView").classList.add("hidden");
+      document.getElementById("simulatorView").classList.remove("hidden");
+
+      // Atualiza barra contextual
+      document.getElementById("simTopTitle").textContent = item.titulo;
+      document.getElementById("simTopCategory").textContent = item.categoria;
+      document.getElementById("simTopPath").textContent = item.arquivo;
+      const linkNovaAba = document.getElementById("btnOpenNewTab");
+      linkNovaAba.href = item.arquivo;
+      linkNovaAba.classList.toggle("hidden", item.status !== "ativo");
+
+      renderizarSidebar();
+
+      const iframe = document.getElementById("simIframe");
+      const panelWrap = document.getElementById("statePanelWrap");
+
+      // Se o item for planejado, exibe instruções claras
+      if (item.status !== "ativo") {
+        iframe.src = "about:blank";
+        mostrarPainelInstrucoes({
+          badgeTexto: "PLANEJADO • EM BREVE",
+          badgeClasse: "badge-planejado",
+          titulo: item.titulo,
+          descricao: `Este simulador está registrado como planejado no catálogo. Para ativá-lo na nuvem, crie o arquivo HTML no caminho abaixo e altere o campo "status" para "ativo" no catalogo.json.`,
+          caminho: item.arquivo
+        });
+        return;
+      }
+
+      // Verificação inteligente via HTTP/HTTPS para evitar tela 404 feia no iframe
+      const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+      if (isHttp) {
+        try {
+          const check = await fetch(item.arquivo, { method: "HEAD", cache: "no-store" });
+          if (!check.ok) {
+            throw new Error(`HTTP ${check.status}`);
+          }
+          panelWrap.classList.add("hidden");
+          iframe.src = item.arquivo;
+        } catch {
+          iframe.src = "about:blank";
+          mostrarPainelInstrucoes({
+            badgeTexto: "ARQUIVO NÃO ENCONTRADO",
+            badgeClasse: "badge-planejado",
+            titulo: `Falta enviar o arquivo de "${item.titulo}"`,
+            descricao: `O Hub tentou carregar este simulador, mas o arquivo ainda não existe neste servidor (ou você está em uma pré-visualização isolada). Suba o arquivo HTML na pasta abaixo no seu repositório do GitHub, ou teste um arquivo .html direto do seu computador agora mesmo:`,
+            caminho: item.arquivo
+          });
+        }
+      } else {
+        // Ambiente file:// — tenta carregar diretamente
+        panelWrap.classList.add("hidden");
+        iframe.src = item.arquivo;
+      }
+    }
+
+    function mostrarPainelInstrucoes({ badgeTexto, badgeClasse, titulo, descricao, caminho }) {
+      const badge = document.getElementById("statePanelBadge");
+      badge.textContent = badgeTexto;
+      badge.className = `badge ${badgeClasse}`;
+      document.getElementById("statePanelTitle").textContent = titulo;
+      document.getElementById("statePanelDesc").textContent = descricao;
+      document.getElementById("statePanelPath").textContent = caminho;
+      document.getElementById("statePanelWrap").classList.remove("hidden");
+    }
+
+    /* ==========================================================================
+       7. TESTE DE ARQUIVO .HTML LOCAL NO IFRAME (FileReader / Blob URL)
+       ========================================================================== */
+    function abrirSeletorLocal() {
+      const input = document.getElementById("localFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    document.getElementById("localFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (state.blobUrlAtual) URL.revokeObjectURL(state.blobUrlAtual);
+        const blob = new Blob([reader.result], { type: "text/html;charset=utf-8" });
+        state.blobUrlAtual = URL.createObjectURL(blob);
+
+        document.getElementById("dashboardView").classList.add("hidden");
+        document.getElementById("simulatorView").classList.remove("hidden");
+        document.getElementById("statePanelWrap").classList.add("hidden");
+
+        document.getElementById("simTopTitle").textContent = file.name;
+        document.getElementById("simTopCategory").textContent = "Teste Local";
+        document.getElementById("simTopPath").textContent = `local://${file.name}`;
+        document.getElementById("btnOpenNewTab").href = state.blobUrlAtual;
+        document.getElementById("btnOpenNewTab").classList.remove("hidden");
+        document.getElementById("simIframe").src = state.blobUrlAtual;
+
+        showToast(`Arquivo "${file.name}" carregado para teste.`);
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    /* ==========================================================================
+       8. MODAL "GERENCIAR CATALOGO.JSON"
+       ========================================================================== */
+    function abrirModalCatalogo() {
+      atualizarModalPreview();
+      document.getElementById("catalogModal").classList.remove("hidden");
+    }
+
+    function fecharModalCatalogo() {
+      document.getElementById("catalogModal").classList.add("hidden");
+    }
+
+    function atualizarModalPreview() {
+      const list = document.getElementById("categoriasList");
+      list.innerHTML = obterCategorias().map(c => `<option value="${escapeHTML(c)}"></option>`).join("");
+      document.getElementById("jsonPreview").textContent = JSON.stringify(state.catalogo, null, 2);
+    }
+
+    document.getElementById("addSimForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titulo = document.getElementById("fTitulo").value.trim();
+      const categoria = document.getElementById("fCategoria").value.trim();
+      let arquivo = document.getElementById("fArquivo").value.trim();
+      const status = document.getElementById("fStatus").value;
+      const descricao = document.getElementById("fDescricao").value.trim();
+      const tagsRaw = document.getElementById("fTags").value.trim();
+
+      if (!arquivo.startsWith("simuladores/")) {
+        arquivo = `simuladores/${arquivo.replace(/^\/+/, "")}`;
+      }
+      if (!arquivo.endsWith(".html") && !arquivo.endsWith(".htm")) {
+        arquivo += ".html";
+      }
+
+      const baseId = gerarSlug(titulo);
+      let id = baseId;
+      let cont = 2;
+      while (state.catalogo.some(item => item.id === id)) {
+        id = `${baseId}-${cont++}`;
+      }
+
+      const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
+
+      state.catalogo.push({ id, titulo, categoria, descricao, arquivo, status, tags });
+      e.target.reset();
+      renderizarTudo();
+      showToast(`"${titulo}" adicionado ao catálogo desta sessão!`);
+    });
+
+    document.getElementById("btnCopyJson").addEventListener("click", () => {
+      const texto = JSON.stringify(state.catalogo, null, 2);
+      const ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("catalogo.json copiado para a área de transferência!");
+      } catch {
+        showToast("Não foi possível copiar automaticamente.");
+      }
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById("btnDownloadJson").addEventListener("click", () => {
+      const texto = JSON.stringify(state.catalogo, null, 2);
+      const blob = new Blob([texto], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "catalogo.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Download de catalogo.json iniciado!");
+    });
+
+    /* ==========================================================================
+       9. EVENTOS DE INTERFACE E INICIALIZAÇÃO
+       ========================================================================== */
+    function abrirSidebarMobile() {
+      document.getElementById("sidebar").classList.add("open");
+      document.getElementById("sidebarOverlay").classList.add("open");
+    }
+
+    function fecharSidebarMobile() {
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("sidebarOverlay").classList.remove("open");
+    }
+
+    document.getElementById("btnOpenSidebar").addEventListener("click", abrirSidebarMobile);
+    document.getElementById("btnCloseSidebar").addEventListener("click", fecharSidebarMobile);
+    document.getElementById("sidebarOverlay").addEventListener("click", fecharSidebarMobile);
+
+    document.getElementById("btnThemeDesktop").addEventListener("click", toggleTheme);
+    document.getElementById("btnThemeMobile").addEventListener("click", toggleTheme);
+
+    document.getElementById("sidebarSearch").addEventListener("input", (e) => {
+      state.busca = e.target.value;
+      renderizarSidebar();
+      renderizarDashboard();
+    });
+
+    document.getElementById("btnBackHome").addEventListener("click", irParaPainel);
+    document.getElementById("btnBackFromPanel").addEventListener("click", irParaPainel);
+
+    document.getElementById("btnReloadSim").addEventListener("click", () => {
+      const iframe = document.getElementById("simIframe");
+      if (iframe.src && iframe.src !== "about:blank") {
+        iframe.src = iframe.src;
+        showToast("Simulador recarregado.");
+      }
+    });
+
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      const stage = document.getElementById("iframeStage");
+      if (!document.fullscreenElement) {
+        stage.requestFullscreen?.().catch(() => showToast("Tela cheia não suportada neste contexto."));
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.getElementById("btnOpenCatalogModal").addEventListener("click", () => {
+      fecharSidebarMobile();
+      abrirModalCatalogo();
+    });
+    document.getElementById("btnCloseModal").addEventListener("click", fecharModalCatalogo);
+    document.getElementById("catalogModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) fecharModalCatalogo();
+    });
+
+    document.getElementById("btnTestLocalSidebar").addEventListener("click", () => {
+      fecharSidebarMobile();
+      abrirSeletorLocal();
+    });
+    document.getElementById("btnTestLocalFromPanel").addEventListener("click", abrirSeletorLocal);
+
+    window.addEventListener("hashchange", processarRotaHash);
+
+    // Inicialização
+    initTheme();
+    carregarCatalogo();
+  </script>
+</body>
+</html>

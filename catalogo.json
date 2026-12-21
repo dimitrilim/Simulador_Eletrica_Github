@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sistemas-lineares",
+    "titulo": "Sistemas Lineares (Combinação Alvo & Gauss-Jordan)",
+    "categoria": "Álgebra Linear",
+    "questao": "Questão 21",
+    "descricao": "Resolve sistemas m × n com frações exatas, encontra multiplicadores λ para expressões-alvo e mostra o escalonamento passo a passo.",
+    "arquivo": "simuladores/sistemas_lineares.html",
+    "status": "ativo"
+  },
+  {
+    "id": "determinantes-binet",
+    "titulo": "Matrizes e Determinantes (Teorema de Binet)",
+    "categoria": "Álgebra Linear",
+    "questao": "Questão 22",
+    "descricao": "Calcula det(k · A^p · B^q) ou det(k · A^p) com triangularização superior exata, atalhos de Laplace e propriedades de Binet.",
+    "arquivo": "simuladores/determinantes.html",
+    "status": "ativo"
+  }
+]

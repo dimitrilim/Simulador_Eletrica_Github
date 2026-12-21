@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Sistemas Lineares — Eng. Elétrica</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #a78bfa;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.12);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 750;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: var(--sans);
+    }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    table.matrix-input {
+      border-collapse: separate;
+      border-spacing: 6px;
+      width: max-content;
+      min-width: 100%;
+    }
+    table.matrix-input th {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 6px;
+    }
+    table.matrix-input th.rhs-col {
+      color: var(--primary);
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+    }
+    table.matrix-input td.row-label {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      padding-right: 4px;
+    }
+    table.matrix-input td.rhs-cell {
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+    }
+    .cell-input {
+      width: 74px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #0b1220;
+    }
+
+    .target-preview {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(167, 139, 250, 0.1);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      color: #ddd6fe;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #06131f;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+    .result-banner.success {
+      background: var(--success-bg);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .result-banner.warning {
+      background: var(--warning-bg);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .result-banner.danger {
+      background: var(--danger-bg);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+    .result-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .result-banner.success .result-label { color: var(--success); }
+    .result-banner.warning .result-label { color: var(--warning); }
+    .result-banner.danger .result-label { color: var(--danger); }
+
+    .result-value {
+      font-family: var(--mono);
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+      font-weight: 800;
+    }
+
+    .step {
+      border-left: 3px solid var(--primary);
+      padding: 4px 0 4px 14px;
+      margin-bottom: 18px;
+    }
+    .step h3 {
+      margin: 0 0 6px 0;
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+    .step p {
+      margin: 0 0 8px 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+    .eq-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      overflow-x: auto;
+      line-height: 1.75;
+    }
+    .eq-tag {
+      display: inline-block;
+      min-width: 48px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.93rem;
+    }
+
+    .mat-display {
+      display: inline-table;
+      border-collapse: collapse;
+      border-left: 2px solid var(--muted);
+      border-right: 2px solid var(--muted);
+      border-radius: 6px;
+      margin: 8px 0;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    .mat-display td {
+      padding: 4px 10px;
+      text-align: right;
+    }
+    .mat-display td.aug {
+      border-left: 1px dashed var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .op-log {
+      margin: 10px 0 4px 0;
+      font-size: 0.86rem;
+      color: var(--warning);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+    .pill strong { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <span class="badge">Álgebra Linear • Ex. Questão 21</span>
+      <h1>Simulador Generalista de Sistemas Lineares</h1>
+      <p class="subtitle">
+        Resolve qualquer sistema <em>m × n</em> com frações exatas (<code>BigInt</code>), encontra combinações lineares alvo (como <em>w + z</em> em sistemas subdeterminados) e gera o escalonamento de Gauss-Jordan passo a passo.
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="card-title">
+        <span>Exemplos prontos (Presets)</span>
+      </div>
+      <div class="presets" id="presets"></div>
+      <p class="hint" id="presetNote"></p>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>1. Configuração do Sistema</span></div>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="numEq">Equações (m)</label>
+          <input type="number" id="numEq" min="1" max="8" value="3" />
+        </div>
+        <div class="field">
+          <label for="numVar">Variáveis (n)</label>
+          <input type="number" id="numVar" min="1" max="8" value="5" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="varNames">Nomes das variáveis (separados por vírgula)</label>
+          <input type="text" id="varNames" value="x, y, w, z, t" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>2. Matriz de Coeficientes A e Termos Independentes b</span>
+        <span style="font-size:0.8rem;color:var(--muted);font-weight:500;">Aceita inteiros, decimais (0.5) e frações (-3/2)</span>
+      </div>
+      <div class="table-wrap" id="matrixContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>3. Expressão-Alvo (Vetor c)</span>
+        <span style="font-size:0.8rem;color:var(--muted);font-weight:500;">Defina qual combinação de variáveis deseja calcular</span>
+      </div>
+      <div class="table-wrap" id="targetContainer"></div>
+      <div class="target-preview" id="targetPreview">Alvo: w + z</div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="solveBtn">Calcular e Mostrar Passo a Passo</button>
+        <button class="btn btn-secondary" id="clearBtn">Zerar Matriz</button>
+      </div>
+    </section>
+
+    <section id="outputArea"></section>
+  </div>
+
+  <script>
+    // =========================================================
+    // Aritmética Exata com Frações (BigInt)
+    // =========================================================
+    function gcdBig(a, b) {
+      a = a < 0n ? -a : a;
+      b = b < 0n ? -b : b;
+      while (b !== 0n) {
+        const t = a % b;
+        a = b;
+        b = t;
+      }
+      return a === 0n ? 1n : a;
+    }
+
+    class Frac {
+      constructor(num, den = 1n) {
+        num = BigInt(num);
+        den = BigInt(den);
+        if (den === 0n) throw new Error("Divisão por zero detectada.");
+        if (den < 0n) { num = -num; den = -den; }
+        const g = gcdBig(num, den);
+        this.n = num / g;
+        this.d = den / g;
+      }
+      static zero() { return new Frac(0n, 1n); }
+      static one() { return new Frac(1n, 1n); }
+      static parse(raw) {
+        const s = String(raw ?? "").trim().replace(",", ".");
+        if (s === "" || s === "+" || s === "-") return Frac.zero();
+        if (s.includes("/")) {
+          const parts = s.split("/");
+          if (parts.length !== 2) throw new Error(`Valor inválido: "${raw}"`);
+          const a = Frac.parse(parts[0]);
+          const b = Frac.parse(parts[1]);
+          return a.div(b);
+        }
+        if (/^[+-]?\d+(\.\d+)?$/.test(s)) {
+          if (!s.includes(".")) return new Frac(BigInt(s), 1n);
+          const sign = s.startsWith("-") ? -1n : 1n;
+          const clean = s.replace(/^[+-]/, "");
+          const [intPart, decPart] = clean.split(".");
+          const den = 10n ** BigInt(decPart.length);
+          const num = (BigInt(intPart) * den + BigInt(decPart)) * sign;
+          return new Frac(num, den);
+        }
+        throw new Error(`Número inválido: "${raw}"`);
+      }
+      isZero() { return this.n === 0n; }
+      isOne() { return this.n === 1n && this.d === 1n; }
+      isNegOne() { return this.n === -1n && this.d === 1n; }
+      isNeg() { return this.n < 0n; }
+      abs() { return new Frac(this.n < 0n ? -this.n : this.n, this.d); }
+      neg() { return new Frac(-this.n, this.d); }
+      add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+      sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+      mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+      div(o) {
+        if (o.isZero()) throw new Error("Divisão por zero.");
+        return new Frac(this.n * o.d, this.d * o.n);
+      }
+      toString() {
+        return this.d === 1n ? this.n.toString() : `${this.n.toString()}/${this.d.toString()}`;
+      }
+      toDecimal(digits = 4) {
+        const val = Number(this.n) / Number(this.d);
+        return Number.isFinite(val) ? val.toFixed(digits).replace(/\.?0+$/, "") : "";
+      }
+    }
+
+    // =========================================================
+    // Formatação Algébrica
+    // =========================================================
+    function formatLinearExpr(coeffs, names) {
+      const terms = [];
+      for (let j = 0; j < coeffs.length; j++) {
+        const c = coeffs[j];
+        if (c.isZero()) continue;
+        const absC = c.abs();
+        const coeffStr = absC.isOne() ? "" : absC.toString();
+        const term = `${coeffStr}${names[j]}`;
+        if (terms.length === 0) {
+          terms.push(c.isNeg() ? `-${term}` : term);
+        } else {
+          terms.push(c.isNeg() ? ` - ${term}` : ` + ${term}`);
+        }
+      }
+      return terms.length ? terms.join("") : "0";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderAugMatrix(M, nColsA) {
+      let html = `<table class="mat-display"><tbody>`;
+      for (const row of M) {
+        html += `<tr>`;
+        for (let j = 0; j < row.length; j++) {
+          const cls = j === nColsA ? ' class="aug"' : "";
+          html += `<td${cls}>${escapeHtml(row[j].toString())}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    // =========================================================
+    // Gauss-Jordan (RREF) com histórico completo
+    // =========================================================
+    function gaussJordan(A, b) {
+      const m = A.length;
+      const n = A[0].length;
+      const M = A.map((row, i) => [...row.map(v => new Frac(v.n, v.d)), new Frac(b[i].n, b[i].d)]);
+      const steps = [];
+      const pivots = [];
+
+      let r = 0;
+      for (let c = 0; c < n && r < m; c++) {
+        let piv = r;
+        while (piv < m && M[piv][c].isZero()) piv++;
+        if (piv === m) continue;
+
+        if (piv !== r) {
+          [M[r], M[piv]] = [M[piv], M[r]];
+          steps.push({
+            op: `L${r + 1} ↔ L${piv + 1}`,
+            matrix: M.map(row => row.map(v => new Frac(v.n, v.d)))
+          });
+        }
+
+        const pivVal = M[r][c];
+        if (!pivVal.isOne()) {
+          for (let j = c; j <= n; j++) M[r][j] = M[r][j].div(pivVal);
+          steps.push({
+            op: `L${r + 1} ← (${Frac.one().div(pivVal).toString()}) · L${r + 1}`,
+            matrix: M.map(row => row.map(v => new Frac(v.n, v.d)))
+          });
+        }
+
+        for (let i = 0; i < m; i++) {
+          if (i !== r && !M[i][c].isZero()) {
+            const factor = M[i][c];
+            for (let j = c; j <= n; j++) {
+              M[i][j] = M[i][j].sub(factor.mul(M[r][j]));
+            }
+            const signOp = factor.isNeg() ? `+ ${factor.abs().toString()}` : `- ${factor.toString()}`;
+            steps.push({
+              op: `L${i + 1} ← L${i + 1} ${signOp} · L${r + 1}`,
+              matrix: M.map(row => row.map(v => new Frac(v.n, v.d)))
+            });
+          }
+        }
+
+        pivots.push({ row: r, col: c });
+        r++;
+      }
+
+      // Verificar inconsistência: linha [0 0 ... 0 | k] com k != 0
+      let inconsistent = false;
+      for (let i = 0; i < m; i++) {
+        const allZero = M[i].slice(0, n).every(v => v.isZero());
+        if (allZero && !M[i][n].isZero()) {
+          inconsistent = true;
+          break;
+        }
+      }
+
+      return { rref: M, pivots, inconsistent, steps };
+    }
+
+    // Solução particular para Ax = b (fixando variáveis livres em 0)
+    function extractParticularSolution(rrefResult, n) {
+      if (rrefResult.inconsistent) return null;
+      const sol = Array.from({ length: n }, () => Frac.zero());
+      for (const p of rrefResult.pivots) {
+        sol[p.col] = rrefResult.rref[p.row][n];
+      }
+      return sol;
+    }
+
+    // Monta descrição paramétrica das variáveis
+    function formatGeneralSolution(rrefResult, names) {
+      const n = names.length;
+      const pivotColToRow = new Map();
+      for (const p of rrefResult.pivots) pivotColToRow.set(p.col, p.row);
+      const freeCols = [];
+      for (let j = 0; j < n; j++) {
+        if (!pivotColToRow.has(j)) freeCols.push(j);
+      }
+
+      const lines = [];
+      for (let j = 0; j < n; j++) {
+        if (!pivotColToRow.has(j)) {
+          lines.push(`${names[j]} = variável livre`);
+        } else {
+          const row = rrefResult.rref[pivotColToRow.get(j)];
+          const rhs = row[n];
+          const parts = [];
+          if (!rhs.isZero() || freeCols.every(fc => row[fc].isZero())) {
+            parts.push(rhs.toString());
+          }
+          for (const fc of freeCols) {
+            const c = row[fc].neg();
+            if (c.isZero()) continue;
+            const absC = c.abs();
+            const cStr = absC.isOne() ? "" : absC.toString();
+            if (parts.length === 0) {
+              parts.push(c.isNeg() ? `-${cStr}${names[fc]}` : `${cStr}${names[fc]}`);
+            } else {
+              parts.push(c.isNeg() ? ` - ${cStr}${names[fc]}` : ` + ${cStr}${names[fc]}`);
+            }
+          }
+          lines.push(`${names[j]} = ${parts.join("")}`);
+        }
+      }
+      return { lines, freeCols };
+    }
+
+    // =========================================================
+    // Presets
+    // =========================================================
+    const PRESETS = [
+      {
+        id: "q21",
+        label: "Questão 21 (Transpetro)",
+        note: "Sistema subdeterminado 3×5. Os coeficientes seguem a Questão 21 da prova; edite livremente qualquer sinal se desejar testar outra variação.",
+        m: 3, n: 5,
+        names: "x, y, w, z, t",
+        A: [
+          [1, -1, -3, -1, -3],
+          [2,  3, -1, -2,  4],
+          [3,  2, -2, -1,  1]
+        ],
+        b: [4, 1, 9],
+        c: [0, 0, 1, 1, 0]
+      },
+      {
+        id: "nodal",
+        label: "Análise Nodal (CC)",
+        note: "Exemplo de circuito CC com 3 nós (V1, V2, V3), calculando diretamente a diferença de potencial V1 - V3.",
+        m: 3, n: 3,
+        names: "V1, V2, V3",
+        A: [
+          [ 3, -1,  0],
+          [-1,  4, -1],
+          [ 0, -1,  2]
+        ],
+        b: [12, 0, 5],
+        c: [1, 0, -1]
+      },
+      {
+        id: "malhas",
+        label: "Análise de Malhas",
+        note: "Sistema 2×2 de correntes de malha (I1, I2) calculando a corrente no ramo compartilhado (I1 - I2).",
+        m: 2, n: 2,
+        names: "I1, I2",
+        A: [
+          [ 6, -2],
+          [-2,  8]
+        ],
+        b: [10, 0],
+        c: [1, -1]
+      },
+      {
+        id: "impossivel",
+        label: "Sistema Impossível",
+        note: "Demonstra a detecção automática de inconsistência (equações contraditórias).",
+        m: 2, n: 2,
+        names: "x, y",
+        A: [
+          [1, 2],
+          [2, 4]
+        ],
+        b: [5, 7],
+        c: [1, 0]
+      }
+    ];
+
+    let state = {
+      m: 3,
+      n: 5,
+      names: ["x", "y", "w", "z", "t"],
+      A: [],
+      b: [],
+      c: [],
+      activePreset: "q21"
+    };
+
+    const numEqEl = document.getElementById("numEq");
+    const numVarEl = document.getElementById("numVar");
+    const varNamesEl = document.getElementById("varNames");
+    const matrixContainer = document.getElementById("matrixContainer");
+    const targetContainer = document.getElementById("targetContainer");
+    const targetPreview = document.getElementById("targetPreview");
+    const outputArea = document.getElementById("outputArea");
+    const presetNoteEl = document.getElementById("presetNote");
+
+    function renderPresets() {
+      const wrap = document.getElementById("presets");
+      wrap.innerHTML = "";
+      for (const p of PRESETS) {
+        const btn = document.createElement("button");
+        btn.className = "preset-btn" + (state.activePreset === p.id ? " active" : "");
+        btn.textContent = p.label;
+        btn.onclick = () => loadPreset(p);
+        wrap.appendChild(btn);
+      }
+    }
+
+    function parseVarNames(n) {
+      const raw = varNamesEl.value.split(",").map(s => s.trim()).filter(Boolean);
+      const out = [];
+      for (let j = 0; j < n; j++) {
+        out.push(raw[j] || `x${j + 1}`);
+      }
+      return out;
+    }
+
+    function syncFromInputs() {
+      const A = [];
+      const b = [];
+      const c = [];
+      for (let i = 0; i < state.m; i++) {
+        const row = [];
+        for (let j = 0; j < state.n; j++) {
+          const el = document.getElementById(`a_${i}_${j}`);
+          row.push(el ? el.value : "0");
+        }
+        A.push(row);
+        const bel = document.getElementById(`b_${i}`);
+        b.push(bel ? bel.value : "0");
+      }
+      for (let j = 0; j < state.n; j++) {
+        const cel = document.getElementById(`c_${j}`);
+        c.push(cel ? cel.value : "0");
+      }
+      state.A = A;
+      state.b = b;
+      state.c = c;
+    }
+
+    function renderInputs() {
+      state.names = parseVarNames(state.n);
+
+      // Matriz A | b
+      let html = `<table class="matrix-input"><thead><tr><th></th>`;
+      for (let j = 0; j < state.n; j++) {
+        html += `<th>${escapeHtml(state.names[j])}</th>`;
+      }
+      html += `<th class="rhs-col">= b</th></tr></thead><tbody>`;
+
+      for (let i = 0; i < state.m; i++) {
+        html += `<tr><td class="row-label">E${i + 1}</td>`;
+        for (let j = 0; j < state.n; j++) {
+          const val = state.A[i]?.[j] ?? "0";
+          html += `<td><input class="cell-input" id="a_${i}_${j}" value="${escapeHtml(val)}" /></td>`;
+        }
+        const bval = state.b[i] ?? "0";
+        html += `<td class="rhs-cell"><input class="cell-input" id="b_${i}" value="${escapeHtml(bval)}" /></td></tr>`;
+      }
+      html += `</tbody></table>`;
+      matrixContainer.innerHTML = html;
+
+      // Vetor alvo c
+      let cHtml = `<table class="matrix-input"><thead><tr><th></th>`;
+      for (let j = 0; j < state.n; j++) {
+        cHtml += `<th>Coef. ${escapeHtml(state.names[j])}</th>`;
+      }
+      cHtml += `</tr></thead><tbody><tr><td class="row-label">Alvo</td>`;
+      for (let j = 0; j < state.n; j++) {
+        const cval = state.c[j] ?? "0";
+        cHtml += `<td><input class="cell-input target-cell" id="c_${j}" value="${escapeHtml(cval)}" /></td>`;
+      }
+      cHtml += `</tr></tbody></table>`;
+      targetContainer.innerHTML = cHtml;
+
+      document.querySelectorAll(".target-cell").forEach(el => {
+        el.addEventListener("input", updateTargetPreview);
+      });
+      updateTargetPreview();
+    }
+
+    function updateTargetPreview() {
+      try {
+        const cFracs = [];
+        for (let j = 0; j < state.n; j++) {
+          cFracs.push(Frac.parse(document.getElementById(`c_${j}`).value));
+        }
+        targetPreview.textContent = `Expressão-alvo: ${formatLinearExpr(cFracs, state.names)}`;
+      } catch {
+        targetPreview.textContent = "Expressão-alvo: (digite números ou frações válidas)";
+      }
+    }
+
+    function loadPreset(p) {
+      state.activePreset = p.id;
+      state.m = p.m;
+      state.n = p.n;
+      numEqEl.value = p.m;
+      numVarEl.value = p.n;
+      varNamesEl.value = p.names;
+      state.A = p.A.map(r => r.map(String));
+      state.b = p.b.map(String);
+      state.c = p.c.map(String);
+      presetNoteEl.textContent = p.note;
+      renderPresets();
+      renderInputs();
+      solve();
+    }
+
+    function resizeSystem() {
+      syncFromInputs();
+      const newM = Math.max(1, Math.min(8, parseInt(numEqEl.value, 10) || 1));
+      const newN = Math.max(1, Math.min(8, parseInt(numVarEl.value, 10) || 1));
+      numEqEl.value = newM;
+      numVarEl.value = newN;
+      state.activePreset = null;
+      presetNoteEl.textContent = "Modo personalizado ativo.";
+
+      const newA = Array.from({ length: newM }, (_, i) =>
+        Array.from({ length: newN }, (_, j) => state.A[i]?.[j] ?? "0")
+      );
+      const newB = Array.from({ length: newM }, (_, i) => state.b[i] ?? "0");
+      const newC = Array.from({ length: newN }, (_, j) => state.c[j] ?? "0");
+
+      state.m = newM;
+      state.n = newN;
+      state.A = newA;
+      state.b = newB;
+      state.c = newC;
+      renderPresets();
+      renderInputs();
+    }
+
+    function solve() {
+      syncFromInputs();
+      state.names = parseVarNames(state.n);
+
+      let A, b, c;
+      try {
+        A = state.A.map(row => row.map(v => Frac.parse(v)));
+        b = state.b.map(v => Frac.parse(v));
+        c = state.c.map(v => Frac.parse(v));
+      } catch (err) {
+        outputArea.innerHTML = `
+          <div class="result-banner danger">
+            <div class="result-label">Erro de entrada</div>
+            <div class="result-value">${escapeHtml(err.message)}</div>
+          </div>`;
+        return;
+      }
+
+      const targetExpr = formatLinearExpr(c, state.names);
+      const sysGJ = gaussJordan(A, b);
+
+      // Transposta A^T (n x m) para resolver A^T * lambda = c
+      const AT = Array.from({ length: state.n }, (_, j) =>
+        Array.from({ length: state.m }, (_, i) => A[i][j])
+      );
+      const lamGJ = gaussJordan(AT, c);
+      const lam = extractParticularSolution(lamGJ, state.m);
+
+      let bannerHtml = "";
+      let stepsHtml = "";
+
+      // Passo 1: Sistema original
+      const eqLines = A.map((row, i) =>
+        `<div><span class="eq-tag">(E${i + 1})</span> ${escapeHtml(formatLinearExpr(row, state.names))} = ${escapeHtml(b[i].toString())}</div>`
+      ).join("");
+
+      stepsHtml += `
+        <div class="step">
+          <h3>Passo 1 — Montagem do Sistema Linear e Objetivo</h3>
+          <p>Sistema com <strong>${state.m}</strong> equação(ões) e <strong>${state.n}</strong> incógnita(s):</p>
+          <div class="eq-box">${eqLines}</div>
+          <p style="margin-top:8px;">Expressão-alvo desejada: <strong>${escapeHtml(targetExpr)}</strong></p>
+        </div>
+      `;
+
+      if (sysGJ.inconsistent) {
+        bannerHtml = `
+          <div class="result-banner danger">
+            <div class="result-label">Sistema Impossível (SI)</div>
+            <div class="result-value">Não existe solução real que satisfaça todas as equações simultaneamente.</div>
+          </div>
+        `;
+        stepsHtml += `
+          <div class="step">
+            <h3>Passo 2 — Verificação de Consistência</h3>
+            <p>Ao escalonar a matriz aumentada <code>[A | b]</code>, surge uma linha contraditória do tipo <code>0 = k</code> (com <code>k ≠ 0</code>). Portanto, o sistema é incompatível e nenhuma combinação linear pode ser atribuída a uma solução existente.</p>
+          </div>
+        `;
+      } else if (!lam) {
+        const gen = formatGeneralSolution(sysGJ, state.names);
+        bannerHtml = `
+          <div class="result-banner warning">
+            <div class="result-label">Expressão Não Determinada Unicamente</div>
+            <div class="result-value">${escapeHtml(targetExpr)} depende de variáveis livres</div>
+          </div>
+        `;
+        stepsHtml += `
+          <div class="step">
+            <h3>Passo 2 — Busca pelos Multiplicadores (Aᵀ · λ = c)</h3>
+            <p>O sistema original é possível e indeterminado, porém o vetor-alvo <code>c</code> não pertence ao espaço das linhas de <code>A</code> (<code>Aᵀ · λ = c</code> não tem solução). Isso significa que o valor de <strong>${escapeHtml(targetExpr)}</strong> varia conforme a escolha das variáveis livres.</p>
+          </div>
+          <div class="step">
+            <h3>Passo 3 — Solução Geral Paramétrica</h3>
+            <div class="eq-box">${gen.lines.map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>
+          </div>
+        `;
+      } else {
+        // Temos multiplicadores exatos!
+        let finalVal = Frac.zero();
+        for (let i = 0; i < state.m; i++) {
+          finalVal = finalVal.add(lam[i].mul(b[i]));
+        }
+        const decExtra = finalVal.d === 1n ? "" : `  (≈ ${finalVal.toDecimal(4)})`;
+
+        bannerHtml = `
+          <div class="result-banner success">
+            <div class="result-label">Resposta Final Exata</div>
+            <div class="result-value">${escapeHtml(targetExpr)} = ${escapeHtml(finalVal.toString())}${escapeHtml(decExtra)}</div>
+          </div>
+        `;
+
+        const lamPills = lam.map((v, i) =>
+          `<div class="pill"><strong>λ${i + 1}</strong> = ${escapeHtml(v.toString())}</div>`
+        ).join("");
+
+        const multLines = [];
+        const sumCoeffs = Array.from({ length: state.n }, () => Frac.zero());
+        for (let i = 0; i < state.m; i++) {
+          if (lam[i].isZero()) continue;
+          const scaledRow = A[i].map(v => v.mul(lam[i]));
+          const scaledB = b[i].mul(lam[i]);
+          for (let j = 0; j < state.n; j++) sumCoeffs[j] = sumCoeffs[j].add(scaledRow[j]);
+          multLines.push(
+            `<div><span class="eq-tag">(${escapeHtml(lam[i].toString())})·E${i + 1}</span> ${escapeHtml(formatLinearExpr(scaledRow, state.names))} = ${escapeHtml(scaledB.toString())}</div>`
+          );
+        }
+
+        const sumTermsRHS = lam
+          .map((v, i) => v.isZero() ? null : `(${v.toString()})·(${b[i].toString()})`)
+          .filter(Boolean)
+          .join(" + ") || "0";
+
+        const gen = formatGeneralSolution(sysGJ, state.names);
+
+        stepsHtml += `
+          <div class="step">
+            <h3>Passo 2 — Multiplicadores da Combinação Linear (Aᵀ · λ = c)</h3>
+            <p>Buscamos multiplicadores <code>λ₁, …, λₘ</code> tais que <code>∑ λᵢ · Eᵢ</code> cancele as variáveis indesejadas e resulte exatamente em <strong>${escapeHtml(targetExpr)}</strong>:</p>
+            <div class="pill-row">${lamPills}</div>
+          </div>
+          <div class="step">
+            <h3>Passo 3 — Multiplicação das Equações</h3>
+            <p>Aplicando cada multiplicador não nulo à respectiva equação:</p>
+            <div class="eq-box">${multLines.length ? multLines.join("") : "<div>0 = 0</div>"}</div>
+          </div>
+          <div class="step">
+            <h3>Passo 4 — Soma e Cancelamento Algébrico</h3>
+            <p>Somando membro a membro as equações escalonadas, os termos fora do alvo se anulam:</p>
+            <div class="eq-box">
+              <div><strong>Lado esquerdo:</strong> ${escapeHtml(formatLinearExpr(sumCoeffs, state.names))}</div>
+              <div><strong>Lado direito:</strong> ${escapeHtml(sumTermsRHS)} = <strong>${escapeHtml(finalVal.toString())}</strong>${escapeHtml(decExtra)}</div>
+            </div>
+          </div>
+          <div class="step">
+            <h3>Passo 5 — Classificação e Solução Geral do Sistema</h3>
+            <p>${gen.freeCols.length === 0 ? "Sistema Possível e Determinado (SPD — solução única):" : `Sistema Possível e Indeterminado (SPI — ${gen.freeCols.length} grau(s) de liberdade):`}</p>
+            <div class="eq-box">${gen.lines.map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>
+          </div>
+        `;
+      }
+
+      // Detalhes de Gauss-Jordan
+      const gjStepsHtml = sysGJ.steps.length
+        ? sysGJ.steps.map((st, idx) => `
+            <div class="op-log">Passo ${idx + 1}: ${escapeHtml(st.op)}</div>
+            <div class="table-wrap">${renderAugMatrix(st.matrix, state.n)}</div>
+          `).join("")
+        : `<p class="hint">A matriz já estava na forma escalonada reduzida.</p>`;
+
+      outputArea.innerHTML = `
+        ${bannerHtml}
+        <div class="card">
+          <div class="card-title"><span>Resolução Passo a Passo</span></div>
+          ${stepsHtml}
+          <details>
+            <summary>Ver Escalonamento de Gauss-Jordan completo (${sysGJ.steps.length} operações)</summary>
+            <div style="margin-top:10px;">
+              <div class="op-log">Matriz Aumentada Inicial [A | b]</div>
+              <div class="table-wrap">${renderAugMatrix(A.map((r, i) => [...r, b[i]]), state.n)}</div>
+              ${gjStepsHtml}
+            </div>
+          </details>
+        </div>
+      `;
+    }
+
+    numEqEl.addEventListener("change", resizeSystem);
+    numVarEl.addEventListener("change", resizeSystem);
+    varNamesEl.addEventListener("input", () => {
+      syncFromInputs();
+      renderInputs();
+    });
+    document.getElementById("solveBtn").addEventListener("click", solve);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.activePreset = null;
+      presetNoteEl.textContent = "Matriz zerada. Insira seus valores.";
+      state.A = Array.from({ length: state.m }, () => Array(state.n).fill("0"));
+      state.b = Array(state.m).fill("0");
+      state.c = Array(state.n).fill("0");
+      renderPresets();
+      renderInputs();
+      outputArea.innerHTML = "";
+    });
+
+    loadPreset(PRESETS[0]);
+  </script>
+</body>
+</html>
